@@ -1,5 +1,8 @@
 
 from datetime import date
+import re
+
+
 ORDERS = {
     "ORD1001": {
         "order_id": "ORD1001",
@@ -20,23 +23,28 @@ ORDERS = {
         "customer": "Arun",
         "item": "Headphones",
         "status": "Delivered",
-        "expected_delivery": "Delivered on 2026-11-22"
+        "expected_delivery": "2026-11-22"
     }
 }
 
 
 def lookup_order_status(order_id: str) -> dict:
+    """Retrieve order details using an order ID."""
 
-    order = ORDERS.get(order_id.upper())
+    order = ORDERS.get(order_id.strip().upper())
 
     if order:
-        return order
+        return order.copy()
 
     return {
         "error": "Order not found",
         "order_id": order_id
     }
+
+
 def classify_ticket_category(text: str) -> str:
+    """Classify a support ticket based on keywords."""
+
     text = text.lower()
 
     billing_keywords = [
@@ -50,24 +58,38 @@ def classify_ticket_category(text: str) -> str:
     ]
 
     bug_keywords = [
-        "error", "crash", "not working",
-        "bug", "failed", "technical"
-    ]
+    "error",
+    "crash",
+    "crashing",
+    "crashes",
+    "not working",
+    "bug",
+    "failed",
+    "technical"
+]
 
-    if any(word in text for word in billing_keywords):
+    def contains_keyword(keywords):
+        return any(
+            re.search(r"\b" + re.escape(word) + r"\b", text)
+            for word in keywords
+        )
+
+    if contains_keyword(billing_keywords):
         return "billing"
 
-    elif any(word in text for word in shipping_keywords):
+    elif contains_keyword(shipping_keywords):
         return "shipping"
 
-    elif any(word in text for word in bug_keywords):
+    elif contains_keyword(bug_keywords):
         return "bug"
 
-    else:
-        return "other"
-def check_refund_eligibility(order_id: str) -> dict:
+    return "other"
 
-    order = ORDERS.get(order_id.upper())
+
+def check_refund_eligibility(order_id: str) -> dict:
+    """Check eligibility using a mock seven-day refund policy."""
+
+    order = ORDERS.get(order_id.strip().upper())
 
     if not order:
         return {
@@ -81,14 +103,26 @@ def check_refund_eligibility(order_id: str) -> dict:
             "reason": "Order has not been delivered yet"
         }
 
-    delivery_date = date.fromisoformat(
-        order["expected_delivery"].replace("Delivered on ", "")
-    )
+    try:
+        delivery_date = date.fromisoformat(
+            order["expected_delivery"]
+        )
+    except (ValueError, TypeError):
+        return {
+            "eligible": False,
+            "reason": "Invalid delivery date"
+        }
 
     today = date.today()
     days_since_delivery = (today - delivery_date).days
 
-    if 0 <= days_since_delivery <= 7:
+    if days_since_delivery < 0:
+        return {
+            "eligible": False,
+            "reason": "Delivery date is in the future"
+        }
+
+    if days_since_delivery <= 7:
         return {
             "eligible": True,
             "reason": "Order delivered within the last 7 days"
