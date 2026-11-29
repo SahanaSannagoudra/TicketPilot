@@ -1,0 +1,73 @@
+
+[
+  {
+    "ticket_id": 1,
+    "subject": "Refund not received",
+    "body": "I returned my headphones but have not received my refund.",
+    "customer_email": "rahul@example.com",
+    "order_id": "ORD1003"
+  },
+  {
+    "ticket_id": 2,
+    "subject": "Delivery delayed",
+    "body": "My order has not arrived yet. Please check the delivery status.",
+    "customer_email": "priya@example.com",
+    "order_id": "ORD1001"
+  },
+  {
+    "ticket_id": 3,
+    "subject": "Payment deducted twice",
+    "body": "Money was deducted twice for my purchase.",
+    "customer_email": "arun@example.com",
+    "order_id": "ORD1002"
+  },
+  {
+    "ticket_id": 4,
+    "subject": "Application crashing",
+    "body": "The shopping application crashes whenever I open it.",
+    "customer_email": "user4@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": 5,
+    "subject": "Order tracking problem",
+    "body": "The tracking page is not showing my shipment details.",
+    "customer_email": "user5@example.com",
+    "order_id": "ORD1001"
+  },
+  {
+    "ticket_id": 6,
+    "subject": "Wrong refund amount",
+    "body": "I received less money than expected after my refund.",
+    "customer_email": "user6@example.com",
+    "order_id": "ORD1003"
+  },
+  {
+    "ticket_id": 7,
+    "subject": "Login error",
+    "body": "I cannot log into my account. It shows an error.",
+    "customer_email": "user7@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": 8,
+    "subject": "Order processing",
+    "body": "My order is still processing. When will it be shipped?",
+    "customer_email": "user8@example.com",
+    "order_id": "ORD1002"
+  },
+  {
+    "ticket_id": 9,
+    "subject": "General enquiry",
+    "body": "I want to know about your product warranty.",
+    "customer_email": "user9@example.com",
+    "order_id": null
+  },
+  {
+    "ticket_id": 10,
+    "subject": "Refund and delivery issue",
+    "body": "My order is delayed and I want to know whether I can get a refund.",
+    "customer_email": "user10@example.com",
+    "order_id": "ORD1002"
+  }
+]

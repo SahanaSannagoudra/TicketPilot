@@ -172,3 +172,33 @@ except Exception as error:
 
     print("\nFull error details:")
     traceback.print_exc()
+
+def classify_ticket_category(text: str) -> str:
+    text = text.lower()
+
+    billing_keywords = [
+        "refund", "payment", "charged", "invoice",
+        "billing", "money"
+    ]
+
+    shipping_keywords = [
+        "delivery", "tracking", "shipment",
+        "delayed", "shipped", "package"
+    ]
+
+    bug_keywords = [
+        "error", "crash", "not working",
+        "bug", "failed", "technical"
+    ]
+
+    if any(word in text for word in billing_keywords):
+        return "billing"
+
+    elif any(word in text for word in shipping_keywords):
+        return "shipping"
+
+    elif any(word in text for word in bug_keywords):
+        return "bug"
+
+    else:
+        return "other"
