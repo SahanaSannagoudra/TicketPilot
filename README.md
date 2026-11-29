@@ -1,122 +1,66 @@
-# TicketPilot – AI-Powered Support Ticket Assistant
+# TicketPilot – AI-Powered Support Ticket Triage Agent
 
-TicketPilot is a Python-based AI support assistant that uses Google's Gemini API and function calling to retrieve customer order information.
+## Project Overview
 
-Instead of directly searching for order details, Gemini understands the customer's request, decides when to call a Python function, and uses the returned information to generate a helpful response.
+TicketPilot is an AI-powered customer support ticket triage agent built using Python and Google's Gemini API.
 
-## Features
+The system processes customer support tickets, identifies their categories, retrieves relevant order information, checks mock refund eligibility when required, and generates appropriate customer support responses.
 
-- AI-powered customer query understanding
-- Gemini function calling
-- Python-based order lookup
-- Handles valid and invalid order IDs
-- Generates natural-language responses
-- Uses environment variables to protect API credentials
+Unlike a basic chatbot that responds to one customer query, TicketPilot uses multiple Python tools to automate different stages of the support ticket handling process.
+
+## Problem Statement
+
+Customer support teams often receive large numbers of tickets related to refunds, delayed deliveries, payment issues, technical errors, and general enquiries.
+
+Manually reviewing and categorizing every ticket takes time.
+
+TicketPilot aims to simplify this process using an AI agent that understands customer issues, selects relevant tools, retrieves information, and generates structured responses.
+
+## Key Features
+
+- **Automatic Ticket Classification:** Classifies tickets into billing, shipping, bug, and other categories.
+- **Order Status Lookup:** Retrieves order information using an order ID.
+- **Refund Eligibility Check:** Performs a mock refund eligibility check based on a demonstration policy.
+- **Multi-Tool Calling:** Allows Gemini to decide which Python tools are needed.
+- **AI-Generated Responses:** Generates professional customer support replies.
+- **Batch Ticket Processing:** Processes 10 sample support tickets.
+- **Tool-Call Safety Limit:** Restricts the number of tool-calling rounds.
+- **Secure API Configuration:** Uses environment variables to protect API credentials.
 
 ## Technologies Used
 
 - Python
 - Google Gemini API
 - Google Gen AI SDK
+- Function Calling / Tool Calling
+- JSON
 - python-dotenv
 
 ## Project Structure
 
 ```text
-TicketPilot/
+TicketPilot-Week2/
 │
 ├── backend/
 │   ├── __init__.py
+│   ├── agent.py
 │   ├── main.py
-│   └── tools.py
+│   ├── tools.py
+│   ├── test_tools.py
+│   └── tickets.json
 │
-├── .env
+├── .env                 # Local API credentials (not committed)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## How It Works
+## How the AI Agent Works
 
-1. The customer enters an order-related question.
-2. Gemini understands the request.
-3. Gemini requests the `lookup_order_status` function when needed.
-4. Python executes the function and retrieves the order details.
-5. The result is sent back to Gemini.
-6. Gemini generates a customer-friendly response.
-
-## Setup Instructions
-
-### 1. Clone the repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd TicketPilot
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-### 3. Activate the environment (Windows PowerShell)
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 5. Configure your API key
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Replace the placeholder with your own Gemini API key. Never publish your actual API key.
-
-### 6. Run the project
-
-```bash
-python backend/main.py
-```
-
-## Sample Test Cases
-
-| Order ID | Expected Result |
-|---|---|
-| ORD1001 | Shipped |
-| ORD1002 | Processing |
-| ORD1003 | Delivered |
-| ORD9999 | Order not found |
-
-## Learning Outcomes
-
-Through this project, I learned:
-
-- How to connect Python applications with an LLM API
-- How function calling works
-- How an LLM can request external tools
-- How to execute tool calls in Python
-- How to pass function results back to an LLM
-- How to handle missing data and generate useful responses
-
-## Future Improvements
-
-- Add customer lookup functionality.
-- Integrate a database for order management.
-- Build a web-based customer support interface.
-- Add support for more customer service queries.
-
----
-
-**Project:** TicketPilot  
-**Category:** Generative AI / LLM Function Calling  
-**Status:** Initial implementation completed
+1. The agent reads customer support tickets from `tickets.json`.
+2. Each ticket is sent to Gemini with instructions and available tool definitions.
+3. Gemini requests the ticket classification tool.
+4. Based on the ticket content, Gemini decides whether order lookup is required.
+5. For relevant refund requests, Gemini can also request the refund eligibility tool.
+6. Python executes the requested functions and returns their results to Gemini.
+7. Gemini uses the retrieved information to generate a customer-friendly
