@@ -1,5 +1,8 @@
 
 import unittest
+from unittest.mock import patch, MagicMock
+
+import backend.agent as agent
 
 from backend.tools import (
     classify_ticket_category,
@@ -60,6 +63,49 @@ class TestTicketPilotTools(unittest.TestCase):
     def test_unknown_order_eligibility(self):
         result = check_refund_eligibility("ORD9999")
         self.assertFalse(result["eligible"])
+
+
+class TestAgentSafetyCap(unittest.TestCase):
+
+    @patch("backend.agent.client.interactions.create")
+    def test_agent_stops_after_max_tool_rounds(self, mock_create):
+
+        # Simulate Gemini repeatedly requesting a tool
+        mock_interaction = MagicMock()
+        mock_interaction.id = "test-interaction"
+        mock_interaction.output_text = "Test stopped"
+
+        mock_function_call = MagicMock()
+        mock_function_call.type = "function_call"
+        mock_function_call.name = "classify_ticket_category"
+        mock_function_call.arguments = {
+            "text": "I need a refund"
+        }
+        mock_function_call.id = "test-call"
+
+        mock_interaction.steps = [mock_function_call]
+
+        # Every simulated API response requests another tool
+        mock_create.return_value = mock_interaction
+
+        with patch.object(agent, "MAX_TOOL_ROUNDS", 5):
+            with patch.object(agent, "execute_tool") as mock_execute:
+
+                ticket = {
+                    "ticket_id": 999,
+                    "subject": "Confusing test ticket",
+                    "body": "I need a refund and delivery help.",
+                    "customer_email": "test@example.com",
+                    "order_id": "ORD1001"
+                }
+
+                result = agent.process_ticket(ticket)
+
+        # Verify that the safety cap stops execution
+        self.assertEqual(result["tool_rounds"], 5)
+        self.assertEqual(len(result["tools_called"]), 5)
+        self.assertEqual(mock_execute.call_count, 5)
+        self.assertEqual(mock_create.call_count, 6)
 
 
 if __name__ == "__main__":
