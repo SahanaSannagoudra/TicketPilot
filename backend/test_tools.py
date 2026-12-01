@@ -1,6 +1,7 @@
 
 import unittest
 from unittest.mock import patch, MagicMock
+from datetime import date
 
 import backend.agent as agent
 
@@ -52,13 +53,36 @@ class TestTicketPilotTools(unittest.TestCase):
 
     # 3. Refund eligibility tests
 
-    def test_delivered_order_eligibility(self):
+    @patch("backend.tools.date")
+    def test_delivered_order_eligibility(self, mock_date):
+        mock_date.today.return_value = date(2026, 11, 25)
+        mock_date.fromisoformat = date.fromisoformat
+
         result = check_refund_eligibility("ORD1003")
+
         self.assertTrue(result["eligible"])
 
-    def test_undelivered_order_ineligibility(self):
+    @patch("backend.tools.date")
+    def test_undelivered_order_ineligibility(self, mock_date):
+        mock_date.today.return_value = date(2026, 11, 25)
+        mock_date.fromisoformat = date.fromisoformat
+
         result = check_refund_eligibility("ORD1002")
+
         self.assertFalse(result["eligible"])
+
+    @patch("backend.tools.date")
+    def test_expired_refund_window(self, mock_date):
+        mock_date.today.return_value = date(2026, 12, 1)
+        mock_date.fromisoformat = date.fromisoformat
+
+        result = check_refund_eligibility("ORD1003")
+
+        self.assertFalse(result["eligible"])
+        self.assertEqual(
+            result["reason"],
+            "Refund window expired"
+        )
 
     def test_unknown_order_eligibility(self):
         result = check_refund_eligibility("ORD9999")
