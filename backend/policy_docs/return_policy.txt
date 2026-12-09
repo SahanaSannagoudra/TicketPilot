@@ -1,0 +1,16 @@
+﻿RETURN POLICY
+
+Policy Name: Standard Return Policy
+
+1. Customers may request a product return if the product received is damaged or defective.
+
+2. Customers must provide their order ID and a description of the issue.
+
+3. The support team must verify the order details before confirming return eligibility.
+
+4. Return eligibility must be checked separately from refund eligibility.
+
+5. A return request does not mean that the return has been approved.
+
+6. If the return conditions are unclear, the customer must be referred to the support team for verification.
+

@@ -1,0 +1,16 @@
+﻿ESCALATION POLICY
+
+Policy Name: Customer Support Escalation Policy
+
+1. Customer issues involving unclear payment transactions must be escalated to the human support team.
+
+2. Repeated failed transactions should be reviewed by the billing support team.
+
+3. If an order is missing or its status cannot be verified, the issue must be escalated.
+
+4. Customer complaints involving unresolved delivery delays should be referred to the support team.
+
+5. Requests requiring approval beyond the AI agent's authority must be escalated to a human representative.
+
+6. The AI agent must not claim that an issue has been resolved when human verification is still required.
+

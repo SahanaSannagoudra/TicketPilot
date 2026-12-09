@@ -131,6 +131,65 @@ class TestAgentSafetyCap(unittest.TestCase):
         self.assertEqual(mock_execute.call_count, 5)
         self.assertEqual(mock_create.call_count, 6)
 
+class TestPolicySearchTool(unittest.TestCase):
+
+    @patch("backend.agent.search_policy_docs")
+    def test_policy_search_returns_results(self, mock_search):
+
+        mock_search.return_value = [
+            {
+                "text": "Refunds can be requested within 7 days.",
+                "source": "refund_policy.txt",
+                "chunk_id": 0,
+                "score": 0.85
+            }
+        ]
+
+        result = agent.execute_tool(
+            "search_policy_docs",
+            {"query": "What is the refund policy?", "top_k": 3}
+        )
+
+        self.assertEqual(
+            result["query"],
+            "What is the refund policy?"
+        )
+        self.assertEqual(len(result["results"]), 1)
+        self.assertEqual(
+            result["results"][0]["source"],
+            "refund_policy.txt"
+        )
+        self.assertEqual(
+            result["results"][0]["chunk_id"],
+            0
+        )
+
+    @patch("backend.agent.search_policy_docs")
+    def test_policy_search_returns_empty_results(self, mock_search):
+
+        mock_search.return_value = []
+
+        result = agent.execute_tool(
+            "search_policy_docs",
+            {"query": "Is free international travel available?", "top_k": 3}
+        )
+
+        self.assertEqual(result["results"], [])
+
+    @patch("backend.agent.search_policy_docs")
+    def test_policy_search_uses_requested_top_k(self, mock_search):
+
+        mock_search.return_value = []
+
+        agent.execute_tool(
+            "search_policy_docs",
+            {"query": "Shipping policy", "top_k": 2}
+        )
+
+        mock_search.assert_called_once_with(
+    query="Shipping policy",
+    top_k=2
+)
 
 if __name__ == "__main__":
     unittest.main()
