@@ -1,12 +1,13 @@
+
 # TicketPilot – AI-Powered Support Ticket Triage Agent
 
 ## Project Overview
 
 TicketPilot is an AI-powered customer support ticket triage agent built using Python and Google's Gemini API.
 
-The system processes customer support tickets, identifies their categories, retrieves relevant order information, checks mock refund eligibility when required, searches policy documents, and generates policy-grounded customer support responses.
+It automatically classifies customer support tickets, retrieves order information, checks mock refund eligibility, searches policy documents, and generates policy-grounded responses.
 
-TicketPilot combines **LLM Tool Calling and Retrieval-Augmented Generation (RAG)** to make responses more informative and reliable.
+The project combines **LLM Tool Calling, Retrieval-Augmented Generation (RAG), and FastAPI** to provide an end-to-end ticket triage system.
 
 ## Problem Statement
 
@@ -14,28 +15,33 @@ Customer support teams receive large numbers of tickets related to refunds, dela
 
 Manually reviewing tickets, finding relevant policies, and preparing consistent responses takes time.
 
-TicketPilot aims to simplify this process using an AI agent that understands customer issues, selects relevant tools, retrieves information from policy documents, and generates appropriate responses.
+TicketPilot aims to simplify this process through an AI agent that understands customer issues, selects relevant tools, retrieves information from policy documents, and generates appropriate responses.
 
 ## Key Features
 
-- **Automatic Ticket Classification:** Classifies tickets into billing, shipping, bug, and other categories.
-- **Order Status Lookup:** Retrieves order information using an order ID.
-- **Refund Eligibility Check:** Performs a mock refund eligibility check using demonstration order data.
-- **Multi-Tool Calling:** Allows Gemini to decide which Python tools are needed.
-- **RAG-Based Policy Retrieval:** Searches policy documents using semantic similarity.
-- **Policy-Grounded Responses:** Uses retrieved policy information when generating customer replies.
-- **Source References:** Includes policy filenames and chunk IDs to identify supporting information.
-- **Unknown Policy Handling:** Avoids inventing policy rules when relevant information is unavailable.
-- **Embedding Cache:** Stores document embeddings and reuses them to avoid unnecessary regeneration.
-- **Batch Ticket Processing:** Processes 10 sample support tickets.
-- **Tool-Call Safety Limit:** Restricts the number of tool-calling rounds.
-- **Unit Testing:** Includes tests for classification, order lookup, refund eligibility, and policy retrieval.
+- Automatic ticket classification: billing, shipping, bug, and other.
+- Order status lookup using order IDs.
+- Mock refund eligibility checking.
+- Gemini-powered multi-tool calling.
+- RAG-based policy retrieval using semantic similarity.
+- Policy-grounded responses with source references.
+- Embedding caching for efficient retrieval.
+- FastAPI REST API with a POST `/triage` endpoint.
+- Input validation and exception handling.
+- Evaluation dataset containing 10 test tickets.
+- Automated evaluation of category classification and policy retrieval.
+- Human-support escalation guardrails.
+- Request logging with timestamps, ticket IDs, categories, and tools called.
+- Unit testing.
+- Maximum tool-call safety limit.
 
 ## Technologies Used
 
 - Python
 - Google Gemini API
 - Google Gen AI SDK
+- FastAPI
+- Uvicorn
 - Sentence Transformers
 - all-MiniLM-L6-v2
 - NumPy
@@ -54,6 +60,7 @@ TicketPilot-Week2/
 ├── backend/
 │   ├── __init__.py
 │   ├── agent.py
+│   ├── api.py
 │   ├── main.py
 │   ├── tools.py
 │   ├── test_tools.py
@@ -66,32 +73,34 @@ TicketPilot-Week2/
 │       ├── escalation_policy.txt
 │       └── return_policy.txt
 │
+├── eval_tickets.json
+├── evaluate.py
+├── requirements.txt
 ├── .env
 ├── .gitignore
-├── requirements.txt
 └── README.md
 ```
 
-The generated `policy_cache.json` is stored inside the backend directory at runtime and excluded from Git.
+Runtime files such as `policy_cache.json` and `ticketpilot_api.log` are generated locally.
 
 ## How the AI Agent Works
 
-1. The agent reads customer support tickets from `tickets.json`.
-2. Each ticket is sent to Gemini with instructions and available tool definitions.
-3. Gemini requests the ticket classification tool.
-4. Based on the ticket content, Gemini decides whether order lookup or refund eligibility checking is required.
-5. When a policy-related question is asked, Gemini calls the policy retrieval tool.
-6. The retriever searches the policy documents and returns the most relevant chunks.
-7. Python executes the requested tools and sends their results back to Gemini.
-8. Gemini uses the available information to generate a customer-friendly response.
-9. The agent includes supporting policy source references where applicable.
-10. If the required information is unavailable, the agent refers the issue to human support instead of inventing an answer.
+1. The agent receives a customer support ticket.
+2. Gemini analyzes the ticket and selects the appropriate tools.
+3. The classification tool identifies the ticket category.
+4. Order lookup retrieves available order information.
+5. Refund eligibility is checked when required.
+6. The policy retriever searches relevant policy documents.
+7. Retrieved information is provided to Gemini.
+8. Gemini generates a customer-friendly response.
+9. Supporting policy filenames and chunk IDs are included where applicable.
+10. Guardrails identify cases that require human support.
 
 ## RAG Implementation
 
-TicketPilot uses Retrieval-Augmented Generation (RAG) to provide responses grounded in policy documents.
+TicketPilot uses Retrieval-Augmented Generation to ground responses in policy documents.
 
-### 1. Document Preparation
+### Document Preparation
 
 Five policy documents are maintained in `backend/policy_docs/`:
 
@@ -101,53 +110,167 @@ Five policy documents are maintained in `backend/policy_docs/`:
 - Escalation Policy
 - Return Policy
 
-### 2. Text Chunking
+### Text Chunking
 
-The documents are divided into smaller, manageable text chunks to improve retrieval.
+Policy documents are divided into smaller text chunks for retrieval.
 
-### 3. Embedding Generation
+### Embedding Generation
 
-The `all-MiniLM-L6-v2` sentence-transformer model converts each text chunk into a numerical embedding.
+The `all-MiniLM-L6-v2` sentence-transformer model converts text chunks into numerical embeddings.
 
-### 4. Embedding Cache
+### Embedding Cache
 
-SHA-256 hashes are used to identify document chunks. Existing embeddings are reused when the corresponding document content has not changed.
+SHA-256 hashes identify document chunks. Existing embeddings are reused when document content remains unchanged.
 
-This avoids regenerating embeddings unnecessarily.
+### Semantic Search
 
-### 5. Semantic Search
+1. A customer query is converted into an embedding.
+2. Cosine similarity is calculated against stored policy embeddings.
+3. Relevant policy chunks are retrieved.
+4. Retrieved information is passed to Gemini.
 
-When a policy-related query arrives:
+### Source References
 
-- The query is converted into an embedding.
-- Cosine similarity is calculated against stored policy embeddings.
-- The most relevant chunks are retrieved.
-- Results below the configured similarity threshold are excluded.
+The agent records policy filenames and chunk IDs to identify the retrieved information used in its responses.
 
-### 6. Policy-Grounded Response Generation
+## API Documentation
 
-The retrieved policy information is provided to Gemini through a callable tool.
+TicketPilot provides a REST API using FastAPI.
 
-Gemini uses relevant retrieved information to generate responses and identify supporting source documents.
+### Start the API Server
 
-## Sample Demonstrations
+From the project root, activate the virtual environment and run:
 
-The project includes 10 sample customer support tickets covering:
+```bash
+python -m uvicorn backend.api:app --reload
+```
 
-| Ticket | Scenario |
-|---|---|
-| 1 | Refund not received |
-| 2 | Delivery delayed |
-| 3 | Payment deducted twice |
-| 4 | Application crashing |
-| 5 | Order tracking problem |
-| 6 | Wrong refund amount |
-| 7 | Login error |
-| 8 | Order processing |
-| 9 | Product warranty enquiry |
-| 10 | Refund and delivery issue |
+The API runs at:
 
-These demonstrate ticket classification, order lookup, policy retrieval, human-support escalation, and policy-grounded response generation.
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Available Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API health check |
+| POST | `/triage` | Process a customer support ticket |
+
+### Example Request
+
+```json
+{
+  "ticket_id": "FINAL001",
+  "subject": "I want to cancel my order",
+  "body": "Please check whether my order ORD1002 has been dispatched.",
+  "order_id": "ORD1002"
+}
+```
+
+### Example Response
+
+```json
+{
+  "ticket_id": "FINAL001",
+  "category": "other",
+  "drafted_reply": "Customer support response...",
+  "tools_called": [
+    "classify_ticket_category",
+    "lookup_order_status",
+    "search_policy_docs"
+  ],
+  "tool_rounds": 1,
+  "escalate_to_human": false
+}
+```
+
+The actual response contains the generated customer reply.
+
+### Input Validation
+
+The API rejects empty ticket subjects and message bodies.
+
+Agent execution is wrapped in exception handling to prevent an individual request error from crashing the server.
+
+## Evaluation
+
+The project includes `eval_tickets.json`, containing 10 evaluation tickets with expected categories and expected policy topics where applicable.
+
+Run the evaluation:
+
+```bash
+python evaluate.py
+```
+
+The evaluation checks:
+
+- Ticket category classification.
+- Retrieval of expected policy documents.
+- Pass/fail status for each ticket.
+- Category accuracy.
+- Policy retrieval accuracy.
+- Overall evaluation accuracy.
+
+## Guardrails and Human Escalation
+
+TicketPilot includes basic rule-based escalation guardrails.
+
+Cases identified for human review include:
+
+- Unclear payment transactions.
+- Repeated payment failures.
+- Orders that cannot be found.
+- Policy-related tickets where policy retrieval was skipped.
+- Situations where the agent reaches its maximum tool-call limit.
+
+The system also avoids inventing unsupported policy information.
+
+These are rule-based safeguards, not a trained confidence-scoring model.
+
+## Request Logging
+
+API requests are recorded in `ticketpilot_api.log`.
+
+The log includes:
+
+- Timestamp
+- Ticket ID
+- Predicted category
+- Tools called
+- Escalation status
+
+This provides a basic record of API processing activity.
+
+## Testing
+
+Run the unit tests:
+
+```bash
+python -m unittest backend.test_tools -v
+```
+
+The project includes 14 unit tests covering:
+
+- Ticket category classification.
+- Order status lookup.
+- Valid and invalid order IDs.
+- Refund eligibility.
+- Delivered and undelivered orders.
+- Refund window validation.
+- Maximum tool-call safety limit.
+- Policy search results.
+- Empty retrieval results.
+- Configurable top-k retrieval.
+
+The latest unit-test run completed successfully: **14 tests passed.**
 
 ## Installation and Setup
 
@@ -172,7 +295,7 @@ python -m venv .venv
 
 ### 3. Activate the Environment
 
-**Windows PowerShell:**
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -186,26 +309,26 @@ python -m pip install -r requirements.txt
 
 ### 5. Configure the API Key
 
-Create a `.env` file in the project root directory:
+Create a `.env` file in the project root:
 
 ```env
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Do not commit the `.env` file or share your API key.
+Never commit `.env` or share your API key.
 
 ## Running the Project
 
-Run the AI support agent:
+Run the AI agent:
 
 ```bash
 python -m backend.agent
 ```
 
-Run the policy retriever independently:
+Run the API:
 
 ```bash
-python -m backend.policy_retriever
+python -m uvicorn backend.api:app --reload
 ```
 
 Run the unit tests:
@@ -214,36 +337,26 @@ Run the unit tests:
 python -m unittest backend.test_tools -v
 ```
 
-## Testing
+Run the evaluation:
 
-The project includes 14 unit tests covering:
+```bash
+python evaluate.py
+```
 
-- Ticket category classification
-- Order status lookup
-- Valid and invalid order IDs
-- Refund eligibility
-- Delivered and undelivered orders
-- Refund window validation
-- Maximum tool-call safety limit
-- Policy search results
-- Empty retrieval results
-- Configurable top-k retrieval
+## Limitations
 
-Latest test result: **14 tests passed.**
-
-## Important Note
-
-The policy documents and order records included in this project are synthetic demonstration data created for learning and development.
-
-They do not represent verified policies or actual customer records from a real company.
-
-Refund eligibility checks are demonstrations and do not approve or process actual refunds.
+- Order records are mock demonstration data.
+- Policy documents are synthetic examples.
+- Refund eligibility checks do not approve or process actual refunds.
+- The agent depends on Gemini API availability.
+- Rule-based escalation does not use a trained confidence model.
+- Generated responses should be reviewed by human support before real-world use.
 
 ## Future Improvements
 
 - Integrate a real customer support database.
-- Add a web-based dashboard for ticket management.
-- Support PDF policy document uploads.
+- Develop a web-based ticket management dashboard.
+- Support PDF policy uploads.
 - Improve retrieval relevance and evaluation.
 - Add conversation history and ticket tracking.
 - Introduce human-agent review and approval workflows.
@@ -256,4 +369,4 @@ GitHub: https://github.com/SahanaSannagoudra
 
 ## Project Purpose
 
-Built as part of the SkillMe AI Engineer Internship to explore AI agents, tool calling, semantic search, and Retrieval-Augmented Generation.
+Built as part of the SkillMe AI Engineer Internship to explore AI agents, tool calling, semantic search, Retrieval-Augmented Generation, API development, evaluation, and guardrails.

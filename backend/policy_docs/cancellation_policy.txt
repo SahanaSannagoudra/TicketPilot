@@ -13,4 +13,3 @@ Policy Name: Standard Cancellation Policy
 5. A cancellation request does not mean that the order has already been cancelled.
 
 6. If the order status is unclear, the support team must verify the details before confirming cancellation.
-

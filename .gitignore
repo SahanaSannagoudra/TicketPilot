@@ -3,3 +3,4 @@
 __pycache__/
 *.pyc
 backend/policy_cache.json
+ticketpilot_api.log

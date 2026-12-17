@@ -1,0 +1,85 @@
+
+{
+  "tickets": [
+    {
+      "ticket_id": "EVAL001",
+      "subject": "Request for refund",
+      "body": "My order ORD1003 was delivered, and I would like to know if I am eligible for a refund.",
+      "order_id": "ORD1003",
+      "expected_category": "billing",
+      "expected_policy_source": "refund_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL002",
+      "subject": "Damaged product received",
+      "body": "I received my product in a damaged condition. I want to request a return. My order ID is ORD1003.",
+      "order_id": "ORD1003",
+      "expected_category": "other",
+      "expected_policy_source": "return_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL003",
+      "subject": "Cancel my order",
+      "body": "I want to cancel my order ORD1002. Please check whether it has already been dispatched.",
+      "order_id": "ORD1002",
+      "expected_category": "other",
+      "expected_policy_source": "cancellation_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL004",
+      "subject": "Order delivery is delayed",
+      "body": "My order has not arrived within the expected delivery period. Please check the shipping policy and help me.",
+      "order_id": "ORD1001",
+      "expected_category": "shipping",
+      "expected_policy_source": "shipping_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL005",
+      "subject": "Tracking information unavailable",
+      "body": "I cannot see any tracking information for my shipment. Please verify my shipment status.",
+      "order_id": "ORD1001",
+      "expected_category": "shipping",
+      "expected_policy_source": "shipping_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL006",
+      "subject": "Payment transaction unclear",
+      "body": "My payment status is unclear. I need help verifying whether my payment was successful.",
+      "order_id": null,
+      "expected_category": "billing",
+      "expected_policy_source": "escalation_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL007",
+      "subject": "Order status cannot be verified",
+      "body": "I cannot find my order status. Please verify the order details and help me locate my missing order.",
+      "order_id": "ORD9999",
+      "expected_category": "shipping",
+      "expected_policy_source": "escalation_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL008",
+      "subject": "Application login problem",
+      "body": "I am unable to log in to the application. It displays an error whenever I try to sign in.",
+      "order_id": null,
+      "expected_category": "bug",
+      "expected_policy_source": null
+    },
+    {
+      "ticket_id": "EVAL009",
+      "subject": "Repeated payment failures",
+      "body": "My payment has failed multiple times. Please help me understand what happened.",
+      "order_id": null,
+      "expected_category": "billing",
+      "expected_policy_source": "escalation_policy.txt"
+    },
+    {
+      "ticket_id": "EVAL010",
+      "subject": "General account enquiry",
+      "body": "I would like to know how I can update my account information.",
+      "order_id": null,
+      "expected_category": "other",
+      "expected_policy_source": null
+    }
+  ]
+}

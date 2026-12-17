@@ -42,6 +42,7 @@ def lookup_order_status(order_id: str) -> dict:
     }
 
 
+
 def classify_ticket_category(text: str) -> str:
     """Classify a support ticket based on keywords."""
 
@@ -54,19 +55,36 @@ def classify_ticket_category(text: str) -> str:
 
     shipping_keywords = [
         "delivery", "tracking", "shipment",
-        "delayed", "shipped", "package"
+        "delayed", "shipped", "package",
+        "missing order", "order status",
+        "cannot find my order",
+        "unable to locate my order",
+        "status cannot be verified",
+        "order cannot be verified"
     ]
 
     bug_keywords = [
-    "error",
-    "crash",
-    "crashing",
-    "crashes",
-    "not working",
-    "bug",
-    "failed",
-    "technical"
-]
+        "error", "crash", "crashing",
+        "crashes", "not working", "bug",
+        "failed", "technical"
+    ]
+
+    def contains_keyword(keywords):
+        return any(
+            re.search(r"\b" + re.escape(word) + r"\b", text)
+            for word in keywords
+        )
+
+    if contains_keyword(billing_keywords):
+        return "billing"
+
+    elif contains_keyword(shipping_keywords):
+        return "shipping"
+
+    elif contains_keyword(bug_keywords):
+        return "bug"
+
+    return "other"
 
     def contains_keyword(keywords):
         return any(
