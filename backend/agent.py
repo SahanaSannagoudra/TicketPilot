@@ -663,16 +663,27 @@ CATEGORY RULES:
     if raw_output.lower().startswith("json"):
         raw_output = raw_output[4:].strip()
 
+    
     try:
+        # Find the beginning of the JSON object,
+        # even if Gemini adds text such as "Status:"
+        json_start = raw_output.find("{")
 
-        final_result = json.loads(raw_output)
+        if json_start == -1:
+            raise ValueError("No JSON object found in Gemini response.")
 
-    except json.JSONDecodeError as error:
+        decoder = json.JSONDecoder()
+        final_result, _ = decoder.raw_decode(raw_output[json_start:])
 
+        if not isinstance(final_result, dict):
+            raise ValueError("Gemini response must be a JSON object.")
+
+    except (json.JSONDecodeError, ValueError) as error:
         raise ValueError(
             "Gemini returned an invalid JSON response: "
             + raw_output
         ) from error
+
 
     # ======================================
     # 10. VALIDATE FINAL RESULT
